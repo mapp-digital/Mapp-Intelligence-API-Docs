@@ -167,8 +167,6 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Filter'
-        definitions:
-          $ref: '#/components/schemas/Definitions'
     TableQuery:
       type: object
       description: Tabular query definition
@@ -217,8 +215,6 @@ components:
             $ref: '#/components/schemas/Filter'
         viewMode:
           $ref: '#/components/schemas/ViewMode'
-        definitions:
-          $ref: '#/components/schemas/Definitions'
       required:
         - columns
         - variant
@@ -472,11 +468,6 @@ components:
           description: Array of warnings occurred during calculation
           items:
             $ref: '#/components/schemas/Warning'
-        information:
-          type: array
-          description: Array of informational messages about the calculation. Empty when there are none.
-          items:
-            $ref: '#/components/schemas/Information'
         timerange:
           type: array
           description: time range boundaries with format yyyy-MM-dd HH:mm:ss
@@ -488,286 +479,6 @@ components:
           type: string
           format: date-time
           description: Timestamp of the calculation
-    Definitions:
-      type: object
-      description: |-
-        Optional. Custom elements the query uses, sent together with it instead of being saved in the account: custom formulas and custom metrics (*metrics*), segments (*segments*) and time filters (*timeFilters*).
-
-        Each block is an object keyed by the id the query uses: the column name (*custom_formula_<n>*, *custom_metric_<n>*) for a metric or formula, the *segmentID* for a segment, the name used as *value1* of a *time_dynamic* filter for a time filter.
-
-        * A definition is used for this query only; nothing is saved in the account.
-        * A definition wins over the account's saved element with the same id.
-        * An id used in the query without a definition here is read from the account's saved configuration. The result then carries a *CustomElementAccountConfigUsed* entry in *information* for that id. This is reported only for a payload that carries *definitions*; a payload without one behaves exactly as before.
-        * An id found neither here nor in the account is an error (*CustomElementNotFound*), and so is an invalid definition: the error names the element and the invalid part of its configuration (see Error).
-        * In a report, the same block lives in the *configJson* of each report element instead.
-      properties:
-        metrics:
-          type: object
-          description: Custom formulas and custom metrics, keyed by the column name the query uses.
-          additionalProperties:
-            oneOf:
-              - $ref: '#/components/schemas/CustomFormulaDefinition'
-              - $ref: '#/components/schemas/CustomMetricDefinition'
-            discriminator:
-              propertyName: type
-              mapping:
-                CUSTOM_FORMULA: '#/components/schemas/CustomFormulaDefinition'
-                CUSTOM_METRIC: '#/components/schemas/CustomMetricDefinition'
-        segments:
-          type: object
-          description: Segments, keyed by the segmentID the query uses.
-          additionalProperties:
-            $ref: '#/components/schemas/SegmentDefinition'
-        timeFilters:
-          type: object
-          description: Time filters, keyed by the name the query uses as the value1 of a time_dynamic filter.
-          additionalProperties:
-            $ref: '#/components/schemas/TimeFilterDefinition'
-    CustomFormulaDefinition:
-      type: object
-      description: A metric calculated from other metrics. Properties that keep their default can be left out.
-      required:
-        - type
-        - customFormula
-      properties:
-        type:
-          type: string
-          enum:
-            - CUSTOM_FORMULA
-        title:
-          type: string
-        description:
-          type: string
-        customFormula:
-          $ref: '#/components/schemas/FormulaNode'
-        metricDisplayType:
-          type: string
-          enum:
-            - NORMAL
-            - TIME
-            - CURRENCY
-            - DISTRIBUTION
-            - COMPARE
-        round:
-          type: integer
-          description: Number of decimal places; -1 for no rounding.
-    FormulaNode:
-      type: object
-      description: |-
-        One node of the formula tree:
-        * *FUNCTION*: *functionName* (add, sub, mul or div) applied to exactly two *parameters*, in order (div divides the first by the second).
-        * *METRIC*: a metric by its *name*, with its *context*; the name can be the id of another custom metric or formula defined in the same *definitions*.
-        * *CONSTANT*: a number in *value*.
-      required:
-        - type
-      properties:
-        type:
-          type: string
-          enum:
-            - FUNCTION
-            - METRIC
-            - CONSTANT
-        functionName:
-          type: string
-          description: FUNCTION only.
-          enum:
-            - add
-            - sub
-            - mul
-            - div
-        parameters:
-          type: array
-          description: FUNCTION only. Exactly two nodes.
-          minItems: 2
-          maxItems: 2
-          items:
-            $ref: '#/components/schemas/FormulaNode'
-        name:
-          type: string
-          description: METRIC only. Name of the metric.
-        context:
-          $ref: '#/components/schemas/ContextEnum'
-        scope:
-          $ref: '#/components/schemas/ScopeEnum'
-        filters:
-          type: array
-          description: METRIC only. Conditions that narrow the metric.
-          items:
-            $ref: '#/components/schemas/Filter'
-        containers:
-          type: array
-          description: METRIC only.
-          items:
-            $ref: '#/components/schemas/Container'
-        predefinedSegmentConnections:
-          type: array
-          description: METRIC only.
-          items:
-            $ref: '#/components/schemas/SegmentContainer'
-        value:
-          description: CONSTANT only. A number, as a string or a number.
-          oneOf:
-            - type: string
-            - type: number
-    CustomMetricDefinition:
-      type: object
-      description: A metric of the catalog narrowed by filters or segments. Properties that keep their default can be left out.
-      required:
-        - type
-        - baseName
-      properties:
-        type:
-          type: string
-          enum:
-            - CUSTOM_METRIC
-        title:
-          type: string
-        description:
-          type: string
-        baseName:
-          type: string
-          description: Name of the metric this one narrows.
-        context:
-          $ref: '#/components/schemas/ContextEnum'
-        scope:
-          $ref: '#/components/schemas/ScopeEnum'
-        filters:
-          type: array
-          items:
-            $ref: '#/components/schemas/Filter'
-        containers:
-          type: array
-          items:
-            $ref: '#/components/schemas/Container'
-        predefinedSegmentConnections:
-          type: array
-          items:
-            $ref: '#/components/schemas/SegmentContainer'
-        metricDisplayType:
-          type: string
-          enum:
-            - NORMAL
-            - TIME
-            - CURRENCY
-            - DISTRIBUTION
-            - COMPARE
-        round:
-          type: integer
-          description: Number of decimal places; -1 for no rounding.
-    SegmentDefinition:
-      type: object
-      description: A segment. Its filters select what a query or a custom metric applies to.
-      required:
-        - filter
-      properties:
-        id:
-          type: string
-          description: Optional; when sent, the same as the key.
-        title:
-          type: string
-        description:
-          type: string
-        filter:
-          $ref: '#/components/schemas/Container'
-    TimeFilterDefinition:
-      type: object
-      description: A named time range with a start and an end, each fixed or rolling.
-      required:
-        - start
-        - end
-      properties:
-        id:
-          type: string
-        title:
-          type: string
-        start:
-          $ref: '#/components/schemas/TimeFilterPeriod'
-        end:
-          $ref: '#/components/schemas/TimeFilterPeriod'
-    TimeFilterPeriod:
-      type: object
-      description: |-
-        Fixed: *staticDate* (yyyy-MM-dd) with *hours* and *minutes*. Rolling: *rollingDate* true, *rollingPeriod* and *rollingPeriodReference*, moved by *offsets*.
-      properties:
-        rollingDate:
-          type: boolean
-          description: true for a rolling period, false for a fixed date.
-        staticDate:
-          type: string
-        rollingPeriod:
-          type: string
-          enum:
-            - CURRENT_DAY
-            - CURRENT_WEEK
-            - CURRENT_MONTH
-            - CURRENT_QUARTER
-            - CURRENT_YEAR
-        rollingPeriodReference:
-          type: string
-          enum:
-            - START_OF
-            - END_OF
-        offsets:
-          type: array
-          items:
-            type: object
-            required:
-              - operator
-              - amount
-              - unit
-            properties:
-              operator:
-                type: string
-                enum:
-                  - PLUS
-                  - MINUS
-              amount:
-                type: integer
-              unit:
-                type: string
-                enum:
-                  - SECOND
-                  - THIRTY_SECONDS
-                  - MINUTE
-                  - TEN_MINUTES
-                  - HOUR
-                  - DAY
-                  - WEEK
-                  - MONTH
-                  - QUARTER
-                  - YEAR
-        hours:
-          type: integer
-          minimum: 0
-          maximum: 23
-        minutes:
-          type: integer
-          minimum: 0
-          maximum: 59
-    Information:
-      type: object
-      description: An informational message about the calculation. It does not change the result.
-      properties:
-        name:
-          type: string
-          description: |-
-            | Information | Description | Relevant parameters |
-            | ---------------- | ------------| -----------------------------------|
-            | CustomElementAccountConfigUsed | The account's saved configuration was used for an element the query references but the payload does not define. Only for a payload that carries *definitions*. | *elementId*, *elementType* (metric, segment or timeFilter). |
-          enum:
-            - CustomElementAccountConfigUsed
-        parameters:
-          type: object
-          properties:
-            elementId:
-              type: string
-              description: Id of the element, as the query uses it.
-            elementType:
-              type: string
-              enum:
-                - metric
-                - segment
-                - timeFilter
     Warning:
       type: object
       properties:
@@ -834,10 +545,6 @@ components:
             | InvalidSortingCriteria | Sorting is applied on a non-sortable object.| List of invalid sorted objects in _names_ array. |
             | TimeFilterMissing | Each query must have a minimum of one Time Filter.| N/A |
             | InvalidSegmentNoneContainer | A segment container has context set to NONE but either its connector is not set to AND or its inOrNotIn property is not set to IN.| N/A |
-            | CustomElementNotFound | An element the query references is neither defined in *definitions* nor configured in the account. | *elementId*, *elementType* (metric, segment or timeFilter). |
-            | CustomElementDefinitionConflict | In a report, two report elements define the same segment id or time filter key differently. | *elementId*, *elementType*, *conflictingReportElementId*. |
-            | CustomElementDependsOnInvalid | A custom metric or formula is built on a definition that is invalid. | *elementId*. |
-            | Invalid custom element definition (for example CustomMetricBaseNameMissing, InvalidCustomMetricScope, InvalidFormulaFunctionName, FormulaMetricNameMissing, InvalidFormulaConstantValueType, InvalidSegmentConfigFilter, TimeFilterConfigEndMissing) | A definition in *definitions* does not follow the rules of its element type. The other definitions are still used. | *elementId*, *field* (the invalid part, for example customFormula.parameters[0].name), and *value* and *expected* where a value is not allowed. |
           enum:
             - UnmappedName
             - PivotIncompatibleMetric
@@ -846,16 +553,6 @@ components:
             - InvalidSortingCriteria
             - TimeFilterMissing
             - InvalidSegmentNoneContainer
-            - CustomElementNotFound
-            - CustomElementDefinitionConflict
-            - CustomElementDependsOnInvalid
-            - CustomMetricBaseNameMissing
-            - InvalidCustomMetricScope
-            - InvalidFormulaFunctionName
-            - FormulaMetricNameMissing
-            - InvalidFormulaConstantValueType
-            - InvalidSegmentConfigFilter
-            - TimeFilterConfigEndMissing
         parameters:
           type: object
           properties:
@@ -864,19 +561,6 @@ components:
               description: List of internal object names (dimension, metrics, filter, ...) that corresponds to the error.
               items:
                 type: string
-            elementId:
-              type: string
-              description: Id of the custom element (the key used in definitions) that corresponds to the error.
-            elementType:
-              type: string
-              description: Type of the custom element.
-              enum:
-                - metric
-                - segment
-                - timeFilter
-            field:
-              type: string
-              description: Invalid part of the element's configuration, as a path from the element.
             aliases:
               type: array
               description: List of columns aliases that corresponds to the error. See Result Header alias property.
@@ -1265,100 +949,6 @@ components:
                 detail: Analysis not found
                 statusCode: ANALYSIS_NOT_FOUND
   examples:
-    analysisQueryDefinitions:
-      summary: Ad-hoc custom formula, custom metric with a segment and time filter
-      description: Nothing in definitions is saved in the account. The ids are the ones the query uses.
-      value:
-        resultType: DATA_ONLY
-        queryObject:
-          columns:
-            - name: time_days
-              sortDirection: ASCENDING
-              sortIndex: 1
-              scope: OBJECT
-              context: NONE
-              lowerLimit: 1
-              upperLimit: 25
-            - name: visits
-              columnPeriod: ANALYSIS
-              scope: OBJECT
-              context: SESSION
-              variant: NORMAL
-            - name: custom_formula_1000023
-              columnPeriod: ANALYSIS
-              scope: OBJECT
-            - name: custom_metric_1000024
-              columnPeriod: ANALYSIS
-              scope: OBJECT
-              context: SESSION
-          predefinedContainer:
-            filters:
-              - name: time_dynamic
-                connector: AND
-                filterPredicate: LIKE
-                value1: March campaign
-                value2: ''
-                context: NONE
-                caseSensitive: false
-            containers: [ ]
-          variant: LIST
-          definitions:
-            segments:
-              '152':
-                id: '152'
-                title: Category - Women
-                filter:
-                  filters:
-                    - name: page_category_text_3
-                      connector: AND
-                      filterPredicate: LIKE
-                      value1: women
-                      value2: ''
-                      context: PAGE
-                      caseSensitive: false
-                  containers: [ ]
-            metrics:
-              custom_formula_1000023:
-                type: CUSTOM_FORMULA
-                title: Checkout Rate %
-                customFormula:
-                  type: FUNCTION
-                  functionName: mul
-                  parameters:
-                    - type: FUNCTION
-                      functionName: div
-                      parameters:
-                        - type: METRIC
-                          name: products_inCheckout_qty
-                          context: ATOMIC
-                        - type: METRIC
-                          name: products_purchased_qty
-                          context: ATOMIC
-                    - type: CONSTANT
-                      value: '100'
-              custom_metric_1000024:
-                type: CUSTOM_METRIC
-                baseName: visitors
-                title: Visitors of the women's category
-                context: SESSION
-                predefinedSegmentConnections:
-                  - segmentID: '152'
-                    connectorPredicate: AND
-                    inOrNotInPredicate: IN
-                    context: NONE
-                    position: 0
-            timeFilters:
-              March campaign:
-                start:
-                  rollingDate: false
-                  staticDate: '2026-03-04'
-                  hours: 0
-                  minutes: 0
-                end:
-                  rollingDate: false
-                  staticDate: '2026-03-28'
-                  hours: 23
-                  minutes: 59
     analysisQueryComparison:
       value:
         resultType: DATA_ONLY
@@ -2417,8 +2007,6 @@ paths:
                 $ref: '#/components/examples/analysisPath'
               CrossTable:
                 $ref: '#/components/examples/analysisCrossTable'
-              Custom elements (definitions):
-                $ref: '#/components/examples/analysisQueryDefinitions'
       responses:
         '200':
           description: Analysis completed
