@@ -517,7 +517,7 @@ components:
           type: object
           description: Segments, keyed by the segmentID the query uses.
           additionalProperties:
-            $ref: '#/components/schemas/SegmentDefinition'
+            $ref: '#/components/schemas/CustomSegmentDefinition'
         timeFilters:
           type: object
           description: Time filters, keyed by the name the query uses as the value1 of a time_dynamic filter.
@@ -654,7 +654,7 @@ components:
         round:
           type: integer
           description: Number of decimal places; -1 for no rounding.
-    SegmentDefinition:
+    CustomSegmentDefinition:
       type: object
       description: A segment. Its filters select what a query or a custom metric applies to.
       required:
