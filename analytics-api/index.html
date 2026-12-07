@@ -24,6 +24,15 @@
                 SwaggerUIBundle.plugins.DownloadUrl,
                 ...additionalPlugins
             ],
+            // Swagger UI hard-codes "X-Requested-With: XMLHttpRequest" on OAuth2 token requests.
+            // auth.mapp.com does not list it in Access-Control-Allow-Headers, so the CORS preflight
+            // fails ("TypeError: Failed to fetch"). Drop the header for the token call only.
+            requestInterceptor: function (req) {
+                if (req.url && req.url.includes('/oauth2/token') && req.headers) {
+                    delete req.headers['X-Requested-With'];
+                }
+                return req;
+            },
         });
     }
 
