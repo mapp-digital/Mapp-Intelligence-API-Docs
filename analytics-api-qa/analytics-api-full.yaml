@@ -10,8 +10,8 @@ info:
     name: Technical Support Mapp Digital
     url: https://mapp.com/tech-support/
 servers:
-  - url: https://api.mapp.com/api/analytics
-    description: Production
+  - url: https://unified-api-gateway-service.ingress.lab-1.k8s.muc.domeus.com/api/analytics
+    description: QA
 tags:
   - name: Analysis
     description: Submit analysis and get data
@@ -23,7 +23,7 @@ components:
       type: oauth2
       flows:
         clientCredentials:
-          tokenUrl: https://auth.mapp.com/oauth2/token
+          tokenUrl: https://idp-staging.shortest-route.com/realms/mapp-api/protocol/openid-connect/token
   schemas:
     FilterPredicateEnum:
       type: string
