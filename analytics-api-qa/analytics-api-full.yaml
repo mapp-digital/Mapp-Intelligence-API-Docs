@@ -1265,102 +1265,8 @@ components:
                 detail: Analysis not found
                 statusCode: ANALYSIS_NOT_FOUND
   examples:
-    analysisQueryDefinitions:
-      summary: Ad-hoc custom formula, custom metric with a segment and time filter
-      description: Nothing in definitions is saved in the account. The ids are the ones the query uses.
-      value:
-        resultType: DATA_ONLY
-        queryObject:
-          columns:
-            - name: time_days
-              sortDirection: ASCENDING
-              sortIndex: 1
-              scope: OBJECT
-              context: NONE
-              lowerLimit: 1
-              upperLimit: 25
-            - name: visits
-              columnPeriod: ANALYSIS
-              scope: OBJECT
-              context: SESSION
-              variant: NORMAL
-            - name: custom_formula_1000023
-              columnPeriod: ANALYSIS
-              scope: OBJECT
-            - name: custom_metric_1000024
-              columnPeriod: ANALYSIS
-              scope: OBJECT
-              context: SESSION
-          predefinedContainer:
-            filters:
-              - name: time_dynamic
-                connector: AND
-                filterPredicate: LIKE
-                value1: March campaign
-                value2: ''
-                context: NONE
-                caseSensitive: false
-            containers: [ ]
-          variant: LIST
-          definitions:
-            segments:
-              '152':
-                id: '152'
-                title: Category - Women
-                filter:
-                  filters:
-                    - name: page_category_text_3
-                      connector: AND
-                      filterPredicate: LIKE
-                      value1: women
-                      value2: ''
-                      context: PAGE
-                      caseSensitive: false
-                  containers: [ ]
-            metrics:
-              custom_formula_1000023:
-                type: CUSTOM_FORMULA
-                title: Checkout Rate %
-                customFormula:
-                  type: FUNCTION
-                  functionName: mul
-                  parameters:
-                    - type: FUNCTION
-                      functionName: div
-                      parameters:
-                        - type: METRIC
-                          name: products_inCheckout_qty
-                          context: ATOMIC
-                        - type: METRIC
-                          name: products_purchased_qty
-                          context: ATOMIC
-                    - type: CONSTANT
-                      value: '100'
-              custom_metric_1000024:
-                type: CUSTOM_METRIC
-                baseName: visitors
-                title: Visitors of the women's category
-                context: SESSION
-                predefinedSegmentConnections:
-                  - segmentID: '152'
-                    connectorPredicate: AND
-                    inOrNotInPredicate: IN
-                    context: NONE
-                    position: 0
-            timeFilters:
-              March campaign:
-                start:
-                  rollingDate: false
-                  staticDate: '2026-03-04'
-                  hours: 0
-                  minutes: 0
-                end:
-                  rollingDate: false
-                  staticDate: '2026-03-28'
-                  hours: 23
-                  minutes: 59
     analysisQueryFormulaTimeFilter:
-      summary: Ad-hoc custom formula with a per-operand time filter (DT-2450)
+      summary: Ad-hoc custom formula with a per-operand time filter
       description: Week-over-week change of the mobile share, in percent. Each METRIC node in customFormula carries its own filters/containers, narrowing that operand only; the analysis's own time filter in predefinedContainer is unrelated to them.
       value:
         resultType: DATA_ONLY
@@ -2487,8 +2393,6 @@ paths:
                 $ref: '#/components/examples/analysisPath'
               CrossTable:
                 $ref: '#/components/examples/analysisCrossTable'
-              Custom elements (definitions):
-                $ref: '#/components/examples/analysisQueryDefinitions'
               Custom formula per-operand time filter:
                 $ref: '#/components/examples/analysisQueryFormulaTimeFilter'
       responses:
