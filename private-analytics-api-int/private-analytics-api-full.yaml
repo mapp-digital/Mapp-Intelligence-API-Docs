@@ -183,6 +183,9 @@ components:
             properties:
               name:
                 type: string
+              title:
+                type: string
+                description: Optional. Shown as this column's title on the matching response header; omit to leave it unset.
               sortDirection:
                 $ref: '#/components/schemas/SortDirectionEnum'
               sortIndex:
@@ -442,6 +445,9 @@ components:
               alias:
                 type: string
                 description: Generated unique identifier of the column in the analysis.
+              title:
+                type: string
+                description: The metric or dimension's title (the one shown in the UI); reflects the latest saved state for a report queried by ID, and the request's title when one was sent. Absent when there is none.
               arrangeType:
                 type: string
                 description: Mapp identifier of the Dimension or Metric
