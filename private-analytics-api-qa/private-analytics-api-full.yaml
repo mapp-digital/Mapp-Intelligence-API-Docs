@@ -1362,6 +1362,76 @@ components:
                   staticDate: '2026-03-28'
                   hours: 23
                   minutes: 59
+    analysisQueryFormulaTimeFilter:
+      summary: Ad-hoc custom formula with a per-operand time filter (DT-2450)
+      description: Week-over-week change of the mobile share, in percent. Each METRIC node in customFormula carries its own filters/containers, narrowing that operand only; the analysis's own time filter in predefinedContainer is unrelated to them.
+      value:
+        resultType: DATA_ONLY
+        queryObject:
+          columns:
+            - name: time_days
+              scope: OBJECT
+              context: NONE
+              lowerLimit: 1
+              upperLimit: 25
+            - name: custom_formula_1000117
+              columnPeriod: ANALYSIS
+              title: 'MI | Mobile Rate % (Week Comp.)'
+              scope: OBJECT
+          variant: LIST
+          predefinedContainer:
+            filters:
+              - name: time_dynamic
+                connector: AND
+                filterPredicate: LIKE
+                value1: last_7_days
+                value2: ''
+                context: NONE
+                caseSensitive: false
+            containers: [ ]
+          definitions:
+            metrics:
+              custom_formula_1000117:
+                type: CUSTOM_FORMULA
+                title: 'MI | Mobile Rate % (Week Comp.)'
+                customFormula:
+                  type: FUNCTION
+                  functionName: sub
+                  parameters:
+                    - type: FUNCTION
+                      functionName: mul
+                      parameters:
+                        - type: FUNCTION
+                          functionName: div
+                          parameters:
+                            - type: METRIC
+                              name: visits_mobileShare
+                              context: NONE
+                              filters:
+                                - name: time_dynamic
+                                  connector: AND
+                                  filterPredicate: LIKE
+                                  value1: last_week
+                                  value2: ''
+                                  context: NONE
+                                  caseSensitive: false
+                              containers: [ ]
+                            - type: METRIC
+                              name: visits_mobileShare
+                              context: NONE
+                              filters:
+                                - name: time_dynamic
+                                  connector: AND
+                                  filterPredicate: LIKE
+                                  value1: pre_last_week
+                                  value2: ''
+                                  context: NONE
+                                  caseSensitive: false
+                              containers: [ ]
+                        - type: CONSTANT
+                          value: '100'
+                    - type: CONSTANT
+                      value: '100'
     analysisQueryComparison:
       value:
         resultType: DATA_ONLY
@@ -2421,6 +2491,8 @@ paths:
                 $ref: '#/components/examples/analysisCrossTable'
               Custom elements (definitions):
                 $ref: '#/components/examples/analysisQueryDefinitions'
+              Custom formula per-operand time filter:
+                $ref: '#/components/examples/analysisQueryFormulaTimeFilter'
       parameters:
         - name: accountId
           in: query
